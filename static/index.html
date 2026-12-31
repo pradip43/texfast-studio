@@ -431,10 +431,11 @@
         <div class="side-view hidden" data-view="ai">
           <div class="pane-head"><span>AI ASSIST</span><span id="aiBadge" class="mini-status">Checking</span></div>
           <div class="ai-panel">
-            <label class="field-lbl">Model (Ollama)
+            <label class="field-lbl"><span id="aiModelLabel">Model (Ollama)</span>
               <select id="aiModelSelect"><option value="qwen2.5:3b">qwen2.5:3b</option></select>
+              <div id="aiActiveModelPill" class="mini-status hidden" style="padding:6px 8px;border:1px solid var(--border,#2f3545);border-radius:6px;text-align:left;font-weight:500;"></div>
             </label>
-            <label class="field-lbl">Context sent to local model
+            <label class="field-lbl">Context sent to model
               <select id="aiContextMode">
                 <option value="error_smart" selected>Compile errors + preamble (recommended)</option>
                 <option value="selection">Selected text</option>
@@ -452,7 +453,7 @@
             </div>
             <textarea id="aiPrompt" class="ai-input" rows="3" placeholder="Ask about your LaTeX, equations, or errors..."></textarea>
             <button id="btnAiRun" class="btn-ai full" type="button">Ask Local AI</button>
-            <div class="ai-note">Supports Local Ollama, BYOK API key, or server Team AI Proxy (Settings). Never deletes original lines.</div>
+            <div class="ai-note">Supports Local Ollama, BYOK API key, or server Team AI Proxy (<button id="btnAiOpenSettings" type="button" style="background:none;border:none;color:#8ab4f8;padding:0;cursor:pointer;text-decoration:underline;font:inherit;">Settings →</button>). Never deletes original lines.</div>
             <div id="aiOutputWrap" class="ai-output-wrap hidden">
               <pre id="aiOutput" class="ai-output"></pre>
               <div class="ai-out-actions">

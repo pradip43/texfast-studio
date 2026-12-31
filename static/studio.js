@@ -1295,7 +1295,7 @@
     else if (ctxMode === "error") context = state.lastDiags.map((d) => `[${d.severity}] ${d.file}:${d.line || ""} ${d.message}`).join("\n") + "\n" + state.lastLogTail.slice(-2000);
 
     const btn = $("btnAiRun");
-    btn.disabled = true; btn.textContent = "Thinking locally...";
+    const _aiCfgLabel = getAiConfig(); const _isLocal = _aiCfgLabel.provider === "ollama"; btn.disabled = true; btn.textContent = _isLocal ? "Thinking locally..." : "Thinking...";
     try {
       const res = await api("/api/ai/assist", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -1308,11 +1308,11 @@
       });
       $("aiOutput").textContent = res.response || "(Empty response)";
       $("aiOutputWrap").classList.remove("hidden");
-      toast(`Local AI replied in ${(res.elapsed_ms / 1000).toFixed(1)}s`, "ok");
+      toast(`${_isLocal ? "Local AI" : "AI"} replied in ${(res.elapsed_ms / 1000).toFixed(1)}s`, "ok");
     } catch (err) {
       toast(err.message, "err");
     } finally {
-      btn.disabled = false; btn.textContent = "Ask Local AI";
+      btn.disabled = false; if (typeof syncAiPanelUi === "function") syncAiPanelUi(); else btn.textContent = "Ask Local AI";
     }
   }
 
@@ -1622,11 +1622,39 @@
   $("byokUrl").value = localStorage.getItem("texfast_byok_url") || "";
   $("byokModel").value = localStorage.getItem("texfast_byok_model") || "";
   $("byokKey").value = localStorage.getItem("texfast_byok_key") || "";
-  const syncByokVis = () => $("byokFields").classList.toggle("hidden", aiProvSel.value !== "openai_compat");
+  function syncAiPanelUi() {
+    const prov = aiProvSel.value;
+    const lbl = $("aiModelLabel");
+    const sel = $("aiModelSelect");
+    const pill = $("aiActiveModelPill");
+    const runBtn = $("btnAiRun");
+    if (prov === "openai_compat") {
+      const m = ($("byokModel").value || "gpt-4o-mini").trim();
+      if (lbl) lbl.textContent = "Active Model (BYOK API)";
+      if (sel) sel.classList.add("hidden");
+      if (pill) { pill.textContent = m; pill.classList.remove("hidden"); }
+      if (runBtn && !runBtn.disabled) runBtn.textContent = "Ask AI";
+    } else if (prov === "team_proxy") {
+      if (lbl) lbl.textContent = "Active Model (Team AI Proxy)";
+      if (sel) sel.classList.add("hidden");
+      if (pill) { pill.textContent = "Server-configured model"; pill.classList.remove("hidden"); }
+      if (runBtn && !runBtn.disabled) runBtn.textContent = "Ask Team AI";
+    } else {
+      if (lbl) lbl.textContent = "Model (Ollama)";
+      if (sel) sel.classList.remove("hidden");
+      if (pill) pill.classList.add("hidden");
+      if (runBtn && !runBtn.disabled) runBtn.textContent = "Ask Local AI";
+    }
+  }
+  const syncByokVis = () => {
+    $("byokFields").classList.toggle("hidden", aiProvSel.value !== "openai_compat");
+    syncAiPanelUi();
+  };
   syncByokVis();
+  if ($("btnAiOpenSettings")) $("btnAiOpenSettings").addEventListener("click", () => switchSidebar("settings"));
   aiProvSel.addEventListener("change", () => { localStorage.setItem("texfast_ai_provider", aiProvSel.value); syncByokVis(); });
   $("byokUrl").addEventListener("input", (e) => localStorage.setItem("texfast_byok_url", e.target.value));
-  $("byokModel").addEventListener("input", (e) => localStorage.setItem("texfast_byok_model", e.target.value));
+  $("byokModel").addEventListener("input", (e) => { localStorage.setItem("texfast_byok_model", e.target.value); syncAiPanelUi(); });
   $("byokKey").addEventListener("input", (e) => localStorage.setItem("texfast_byok_key", e.target.value));
 
   showHome();

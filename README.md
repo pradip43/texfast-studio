@@ -1,4 +1,6 @@
-# TeXFast Studio (`v1.5.0`)
+# TeXFast Studio (`v1.9.3`)
+
+[![TeXFast Studio CI](https://github.com/pradip43/texfast-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pradip43/texfast-studio/actions/workflows/ci.yml)
 
 A lightweight, local-first LaTeX studio built for theses, magazines, and large documents — powered by pure Python stdlib, TeX Live (`latexmk`), and `texdiag`. Zero Electron, zero Docker, zero required AI, and no cloud compile timeout.
 
@@ -21,7 +23,7 @@ Overleaf's free tier limits compiles to 10 seconds, 1 collaborator, and 24-hour 
 ## Quick Start
 
 ```bash
-git clone https://github.com/<your-username>/texfast-studio.git
+git clone https://github.com/pradip43/texfast-studio.git
 cd texfast-studio
 
 # Run unit tests
