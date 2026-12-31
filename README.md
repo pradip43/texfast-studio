@@ -15,6 +15,8 @@ Overleaf's free tier limits compiles to 10 seconds, 1 collaborator, and 24-hour 
 
 ## Requirements
 
+> **Tip:** If you don't have TeX Live yet, installing the `.deb` with `sudo apt install -y ./texfast-studio_1.9.3_all.deb` pulls in the recommended TeX Live packages automatically.
+
 - Python 3.10+ (stdlib only — no `pip install` needed)
 - TeX Live with `latexmk` and at least one engine (`pdflatex`, `xelatex`, or `lualatex`)
 
