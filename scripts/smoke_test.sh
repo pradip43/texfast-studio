@@ -39,18 +39,10 @@ if not sample_src.is_dir():
 
 engines = ["pdflatex"]
 for eng in ("xelatex", "lualatex"):
-    if not shutil.which(eng):
+    if shutil.which(eng):
+        engines.append(eng)
+    else:
         print(f"SKIP engine {eng}: binary not found on PATH")
-        continue
-    if eng == "lualatex":
-        probe = subprocess.run(
-            ["lualatex", "-interaction=nonstopmode", "-halt-on-error", r"\documentclass{article}\begin{document}ok\end{document}"],
-            cwd="/tmp", capture_output=True, text=True, timeout=30,
-        )
-        if probe.returncode != 0:
-            print("SKIP engine lualatex: host lualatex failed bare probe (upstream TeX Live bug)")
-            continue
-    engines.append(eng)
 
 for eng in engines:
     with tempfile.TemporaryDirectory(prefix=f"texfast_{eng}_") as tmp:

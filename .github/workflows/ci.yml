@@ -34,7 +34,6 @@ jobs:
             dpkg-dev \
             latexmk \
             poppler-utils \
-            texlive-base \
             texlive-latex-base \
             texlive-latex-recommended \
             texlive-latex-extra \
@@ -43,9 +42,6 @@ jobs:
             texlive-luatex \
             texlive-science \
             texlive-fonts-recommended \
-            texlive-plain-generic \
-            lmodern \
-            fonts-lmodern \
             biber
 
       - name: Verify tool versions
@@ -57,8 +53,6 @@ jobs:
           lualatex --version | head -n 1
           pdftoppm -v 2>&1 | head -n 1
           synctex version 2>&1 | head -n 2 || true
-          sudo mktexlsr || true
-          kpsewhich ScriptExtensions.txt || find /usr/share -name 'ScriptExtensions.txt' 2>/dev/null || true
 
       - name: Check JavaScript syntax
         run: |

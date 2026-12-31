@@ -638,7 +638,7 @@ def compile_project(
     t0 = time.perf_counter()
     try:
         safe_tex_env = os.environ.copy()
-        safe_tex_env["openin_any"] = "p"
+        safe_tex_env["openin_any"] = "r"  # TeX Live 2024+: "p" breaks lualatex luaotfload reading ScriptExtensions.txt
         safe_tex_env["openout_any"] = "p"
         p_obj = subprocess.Popen(
             cmd,
