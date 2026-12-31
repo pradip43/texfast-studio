@@ -37,6 +37,7 @@ jobs:
             texlive-latex-base \
             texlive-latex-recommended \
             texlive-latex-extra \
+            texlive-pictures \
             texlive-xetex \
             texlive-luatex \
             texlive-science \
@@ -48,6 +49,8 @@ jobs:
           python3 --version
           node --version
           latexmk --version | head -n 2
+          xelatex --version | head -n 1
+          lualatex --version | head -n 1
           pdftoppm -v 2>&1 | head -n 1
           synctex version 2>&1 | head -n 2 || true
 
@@ -56,10 +59,10 @@ jobs:
           node --check static/studio.js
           node --check collab/server.mjs
 
-      - name: Run Python unit tests
+      - name: Run Python unit tests (incl. Evil Gates)
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Run real LaTeX + SyncTeX smoke test
+      - name: Run real LaTeX multi-engine + all-14-templates smoke test
         run: bash scripts/smoke_test.sh
 
       - name: Build and inspect .deb package
