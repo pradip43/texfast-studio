@@ -42,10 +42,13 @@ for eng in ("xelatex", "lualatex"):
     if not shutil.which(eng):
         print(f"SKIP engine {eng}: binary not found on PATH")
         continue
-    if eng == "lualatex" and shutil.which("kpsewhich"):
-        chk = subprocess.run(["kpsewhich", "ScriptExtensions.txt"], capture_output=True, text=True)
-        if chk.returncode != 0 or not chk.stdout.strip():
-            print("SKIP engine lualatex: host TeX Live missing ScriptExtensions.txt (upstream packaging bug)")
+    if eng == "lualatex":
+        probe = subprocess.run(
+            ["lualatex", "-interaction=nonstopmode", "-halt-on-error", r"\documentclass{article}\begin{document}ok\end{document}"],
+            cwd="/tmp", capture_output=True, text=True, timeout=30,
+        )
+        if probe.returncode != 0:
+            print("SKIP engine lualatex: host lualatex failed bare probe (upstream TeX Live bug)")
             continue
     engines.append(eng)
 
