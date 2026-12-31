@@ -39,10 +39,15 @@ if not sample_src.is_dir():
 
 engines = ["pdflatex"]
 for eng in ("xelatex", "lualatex"):
-    if shutil.which(eng):
-        engines.append(eng)
-    else:
+    if not shutil.which(eng):
         print(f"SKIP engine {eng}: binary not found on PATH")
+        continue
+    if eng == "lualatex" and shutil.which("kpsewhich"):
+        chk = subprocess.run(["kpsewhich", "ScriptExtensions.txt"], capture_output=True, text=True)
+        if chk.returncode != 0 or not chk.stdout.strip():
+            print("SKIP engine lualatex: host TeX Live missing ScriptExtensions.txt (upstream packaging bug)")
+            continue
+    engines.append(eng)
 
 for eng in engines:
     with tempfile.TemporaryDirectory(prefix=f"texfast_{eng}_") as tmp:
