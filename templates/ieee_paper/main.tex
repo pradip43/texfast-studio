@@ -1,0 +1,44 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{Conference Paper Title}}
+\author{First Author, Second Author\\Department of Physics, University Name}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A concise summary of the problem, proposed method, key experimental metrics, and takeaway in 100--150 words.
+\end{abstract}
+
+\section{Introduction}
+Motivate the problem clearly and summarize your main contributions.
+
+\section{Methodology}
+Describe your theoretical model or experimental setup.
+\begin{equation}
+  E^2 = (pc)^2 + (mc^2)^2
+\end{equation}
+
+\section{Results}
+\begin{table}[h]
+  \centering
+  \caption{Summary comparison.}
+  \begin{tabular}{lcc}
+    \toprule
+    Method & Metric A & Runtime (s) \\
+    \midrule
+    Baseline & 0.81 & 1.40 \\
+    Proposed & \textbf{0.90} & \textbf{0.62} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+State the primary finding and promising directions for future work.
+
+\end{document}

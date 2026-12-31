@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{Physics Lab Report: Experiment Title}
+\author{Your Name \and Lab Partner}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Briefly state the objective, experimental method, main measured value with uncertainty, and conclusion.
+\end{abstract}
+
+\section{Objective \& Theory}
+Describe the physical principle being tested and the governing equation:
+\begin{equation}
+  T = 2\pi \sqrt{\frac{L}{g}}
+\end{equation}
+
+\section{Apparatus \& Procedure}
+\begin{enumerate}
+  \item Record instrument least counts and zero errors.
+  \item Repeat each measurement at least three times to reduce random error.
+\end{enumerate}
+
+\section{Data \& Measurements}
+\begin{table}[h]
+  \centering
+  \caption{Measured values with uncertainties.}
+  \begin{tabular}{cccc}
+    \toprule
+    Trial & Length $L$ (m) & Time $t$ (s) & Uncertainty $\pm$ (s) \\
+    \midrule
+    1 & 0.50 & 1.42 & 0.02 \\
+    2 & 0.75 & 1.74 & 0.02 \\
+    3 & 1.00 & 2.01 & 0.02 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Error Analysis \& Conclusion}
+Summarize systematic/random uncertainties and compare your measured result to the accepted value.
+
+\end{document}

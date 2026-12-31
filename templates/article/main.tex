@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Article Title}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A concise summary of the research question, methodology, and primary findings.
+\end{abstract}
+
+\section{Introduction}
+Introduce your topic and cite prior work~\cite{lamport1994latex}.
+
+\section{Methods and Results}
+\begin{equation}
+  E = mc^2, \qquad \nabla \cdot \mathbf{B} = 0.
+\end{equation}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of results.}
+  \begin{tabular}{lccc}
+    \toprule
+    Case & Metric A & Metric B & Time (s) \\
+    \midrule
+    Baseline & 0.81 & 0.77 & 1.40 \\
+    Proposed & \textbf{0.89} & \textbf{0.85} & \textbf{0.62} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

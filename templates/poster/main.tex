@@ -1,0 +1,46 @@
+\documentclass[25pt, a0paper, landscape]{tikzposter}
+\usetheme{Default}
+\usepackage{amsmath,amssymb}
+\usecolorstyle{Default}
+
+\title{Conference Poster / Banner Title}
+\author{First Author, Second Author}
+\institute{Department / Organization}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+  \column{0.33}
+  \block{1. Background}{
+    Introduce the problem, why it matters, and what gap this work addresses.
+  }
+  \block{2. Objectives}{
+    \begin{itemize}
+      \item Primary objective one.
+      \item Primary objective two.
+    \end{itemize}
+  }
+
+  \column{0.34}
+  \block{3. Methodology}{
+    Describe the workflow, dataset, or experimental setup concisely so readers can scan it from a distance.
+    \begin{equation*}
+      F = -\nabla V(r)
+    \end{equation*}
+  }
+  \block{4. Key Visual}{
+    Replace this placeholder with \texttt{\textbackslash includegraphics[width=0.9\textbackslash linewidth]\{figures/plot.pdf\}}.
+  }
+
+  \column{0.33}
+  \block{5. Results \& Impact}{
+    Highlight the headline numbers and practical takeaways clearly.
+  }
+  \block{6. Contact \& References}{
+    Email: author@example.org \\
+    Repository: https://github.com/example/project
+  }
+\end{columns}
+
+\end{document}

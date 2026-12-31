@@ -1,0 +1,25 @@
+# Local user projects and build artifacts
+projects/
+.build/
+.trash/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & OS files
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{TeXFast Studio Sample Paper}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This sample document verifies that \texttt{latexmk}, bibliography compilation,
+and \texttt{texdiag} error diagnostics work together cleanly out of the box.
+\end{abstract}
+
+\section{Introduction}
+Large theses and magazines often slow down when compiled from scratch on every edit.
+Persistent auxiliary files keep builds incremental, and \verb|\includeonly| lets you
+rebuild only the chapter you are actively editing~\cite{lamport1994latex}.
+
+\section{Quick Equation}
+\begin{equation}
+  E = mc^2, \qquad \nabla \cdot \mathbf{B} = 0.
+\end{equation}
+
+\section{Sample Table}
+\begin{table}[h]
+  \centering
+  \caption{Example summary table.}
+  \begin{tabular}{lcc}
+    \toprule
+    Mode & Persistent Aux & Default Shell Escape \\
+    \midrule
+    Full build & Yes & Off (\texttt{-no-shell-escape}) \\
+    Draft (\verb|\includeonly|) & Yes & Off (\texttt{-no-shell-escape}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

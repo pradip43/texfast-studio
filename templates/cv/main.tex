@@ -1,0 +1,36 @@
+\documentclass[10.5pt, a4paper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=2pt}
+
+\newcommand{\cvsection}[1]{\vspace{10pt}\textbf{\large #1}\par\vspace{2pt}\hrule\vspace{5pt}}
+
+\begin{document}
+
+{\LARGE \textbf{Your Full Name}}\\[2pt]
+City, Country \;|\; \href{mailto:you@example.org}{you@example.org} \;|\; \href{https://github.com/example}{github.com/example}
+
+\cvsection{Education}
+\textbf{Institution Name} \hfill 2022 -- Present\\
+Degree / Program in Field of Study
+
+\cvsection{Experience}
+\textbf{Role Title}, Organization \hfill 2024 -- Present
+\begin{itemize}
+  \item Key accomplishment with measurable outcome.
+  \item Second responsibility or project leadership detail.
+\end{itemize}
+
+\cvsection{Publications \& Projects}
+\begin{itemize}
+  \item Author, ``Title of Paper or Project,'' Venue/Year.
+\end{itemize}
+
+\cvsection{Skills}
+\textbf{Languages:} Python, C++, LaTeX \;|\; \textbf{Tools:} Git, Linux, TeX Live
+
+\end{document}

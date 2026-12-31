@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=TeXFast Studio
+Comment=Fast, safe, collaborative LaTeX studio
+Exec=/usr/bin/texfast-studio
+Icon=texfast-studio
+Terminal=false
+Type=Application
+Categories=Office;Publishing;Science;Education;
+Keywords=latex;tex;pdf;editor;overleaf;academic;magazine;
+StartupWMClass=TeXFast Studio

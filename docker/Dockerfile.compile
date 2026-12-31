@@ -1,0 +1,22 @@
+# Hardened minimal compile container for multi-user TeXFast Studio deployments.
+# Build with: docker build -f docker/Dockerfile.compile -t texfast-compile:latest .
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      latexmk \
+      texlive-latex-base \
+      texlive-latex-recommended \
+      texlive-latex-extra \
+      texlive-fonts-recommended \
+      texlive-science \
+      texlive-xetex \
+      texlive-luatex \
+      texlive-bibtex-extra \
+      biber \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root compile user (matches --user=1000:1000 in docker_sandbox.py)
+RUN groupadd -g 1000 texuser && useradd -m -u 1000 -g 1000 -s /bin/false texuser
+USER texuser
+WORKDIR /work

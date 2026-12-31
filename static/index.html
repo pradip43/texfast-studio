@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TeXFast Studio</title>
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="stylesheet" href="/static/studio.css" />
+</head>
+<body>
+  <!-- =========================================================
+       HOME DASHBOARD
+       ========================================================= -->
+  <section id="homeView" class="home-view">
+    <aside class="home-sidebar">
+      <div class="hs-brand">
+        <div class="logo-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 6h16M12 6v12M8 18h8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hs-title">TeXFast Studio</div>
+          <div class="hs-ver">v1.9.2 · Local-first</div>
+        </div>
+      </div>
+
+      <button id="btnHomeNewProj" class="btn-primary-full" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        <span>New Project</span>
+      </button>
+
+      <nav class="hs-nav" aria-label="Dashboard navigation">
+        <button class="hs-nav-btn active" data-hnav="projects" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>All Projects</span>
+          <span id="navProjCount" class="hs-count">0</span>
+        </button>
+        <button class="hs-nav-btn" data-hnav="pinned" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" stroke-linejoin="round"/></svg>
+          <span>Pinned</span>
+          <span id="navPinCount" class="hs-count">0</span>
+        </button>
+        <button class="hs-nav-btn" data-hnav="archived" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/></svg>
+          <span>Archived</span>
+          <span id="navCountArchived" class="nav-pill">0</span>
+        </button>
+        <button class="hs-nav-btn" data-hnav="templates" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+          <span>Templates</span>
+          <span id="navTplCount" class="hs-count">14</span>
+        </button>
+        <button class="hs-nav-btn" data-hnav="teams" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Teams &amp; Git</span>
+        </button>
+        <button class="hs-nav-btn" data-hnav="guide" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01" stroke-linecap="round"/></svg>
+          <span>Guide &amp; Report Bug</span>
+        </button>
+      </nav>
+
+      <div class="hs-footer">
+        <div class="sys-card">
+          <div class="sys-row"><span id="sysTexDot" class="sdot"></span><span id="sysTexLabel">Checking TeX Live...</span></div>
+          <div class="sys-row" style="margin-top:5px;"><span id="sysAiDot" class="sdot"></span><span id="sysAiLabel">Checking Ollama...</span></div>
+        </div>
+        <button id="btnHomeTheme" class="hs-theme-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          <span>Switch Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="home-main">
+      <div id="hpanelProjects" class="hpanel">
+        <header class="hm-header">
+          <div>
+            <h1 id="homeHeading">Your Projects</h1>
+            <p class="hm-sub">Local-first LaTeX studio · Unlimited projects · Zero compile timeouts.</p>
+          </div>
+          <div class="hm-actions">
+            <button id="btnHomeCloneGit" class="btn-outline" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9" stroke-linecap="round"/></svg>
+              <span>Clone from GitHub</span>
+            </button>
+            <label class="btn-outline btn-like" for="homeZipInput">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Import Overleaf ZIP</span>
+            </label>
+            <input id="homeZipInput" type="file" accept=".zip" hidden />
+          </div>
+        </header>
+
+        <div class="stats-strip">
+          <div class="stat-card"><div class="stat-lbl">Projects</div><div id="statProjects" class="stat-val">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Compiled PDFs</div><div id="statCompiled" class="stat-val">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Workspace Size</div><div id="statSize" class="stat-val">0 B</div></div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+            <input id="homeSearch" type="text" placeholder="Search projects by name or class..." />
+          </div>
+          <div class="filter-right">
+            <select id="homeSort" aria-label="Sort projects">
+              <option value="recent">Recently modified</option>
+              <option value="name">Name (A–Z)</option>
+              <option value="size">Largest first</option>
+            </select>
+            <div class="seg-toggle">
+              <button id="btnViewGrid" class="seg-btn active" type="button">Grid</button>
+              <button id="btnViewList" class="seg-btn" type="button">List</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="homeStatusChips" class="chip-row" style="margin-bottom:10px;">
+          <button class="chip-btn active" data-pfilter="all" type="button">All</button>
+          <button class="chip-btn" data-pfilter="ready" type="button">PDF Ready</button>
+          <button class="chip-btn" data-pfilter="uncompiled" type="button">Not Compiled</button>
+          <button class="chip-btn" data-pfilter="nonempty" type="button">Hide Empty</button>
+        </div>
+        <div id="projectGrid" class="project-grid"></div>
+        <div id="projectShowMoreWrap" class="hidden" style="text-align:center;margin-top:14px;">
+          <button id="btnShowMoreProjects" class="btn-outline" type="button">Show all projects</button>
+        </div>
+
+        <div class="inline-tpl-head">
+          <h2>Quick Start Templates</h2>
+          <button id="btnSeeAllTpls" class="link-btn" type="button">Browse all 14 →</button>
+        </div>
+        <div id="quickTemplateRow" class="template-grid compact"></div>
+      </div>
+
+      <div id="hpanelTemplates" class="hpanel hidden">
+        <header class="hm-header">
+          <div>
+            <h1>Template Gallery</h1>
+            <p class="hm-sub">14 ready-to-compile starters across Academic, Editorial, Slides, Poster, Career, Letter, and Figure categories.</p>
+          </div>
+        </header>
+        <div class="filter-bar" style="margin-bottom:10px;">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+            <input id="tplSearch" type="text" placeholder="Search templates (e.g. lab, book, slide, CV)..." />
+          </div>
+        </div>
+        <div id="tplCategoryChips" class="chip-row"></div>
+        <div id="templateGrid" class="template-grid"></div>
+      </div>
+
+      <div id="hpanelTeams" class="hpanel hidden">
+        <header class="hm-header">
+          <div>
+            <h1>Teams &amp; Collaboration</h1>
+            <p class="hm-sub">Designed to scale to 20–40 editors working on the same magazine or thesis.</p>
+          </div>
+        </header>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Collaborate With Your Team</h3>
+            <p>Every project is plain text with zero lock-in. Open any project and click the <strong>Collaborate</strong> icon in the left sidebar:</p>
+            <ul>
+              <li>Live presence avatars and instant updates across open editors.</li>
+              <li>Share links with built-in roles: <strong>Owner, Editor, Reviewer, Viewer</strong>.</li>
+              <li><strong>Who Edited</strong> line attribution, inline comments, and soft file locking.</li>
+              <li>Safe comment-out fixes, temp-copy test compiles, and one-click Revert.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Free Ways to Work Remotely</h3>
+            <p>Choose the setup that fits your team size—all completely open source:</p>
+            <ul>
+              <li><strong>Solo &amp; Local:</strong> Unlimited offline projects and compiles on your laptop.</li>
+              <li><strong>Async Teams (10–1,000+):</strong> Sync chapters through a free GitHub repository with full history and pull requests.</li>
+              <li><strong>Live Small Teams (10–40):</strong> Run a private team server using Docker on any free-tier cloud VM.</li>
+              <li><strong>Privacy First:</strong> Your projects stay on your own computer or your team's server—never uploaded automatically.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div id="hpanelGuide" class="hpanel hidden">
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Quick Start</h3>
+            <ul>
+              <li><strong>New Project</strong>: Choose from 14 ready-to-compile templates (Article, Thesis, Magazine, Beamer, IEEE, CV, Lab Report, and more). Unicode/Nepali project names are supported.</li>
+              <li><strong>Import Overleaf ZIP</strong>: Select an exported Overleaf <code>.zip</code> — unsafe build/git files are stripped automatically.</li>
+              <li><strong>Clone from GitHub</strong>: Pull any GitHub Free Private repo directly into your workspace with zero terminal commands.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Editing, SyncTeX &amp; Fast Compile</h3>
+            <ul>
+              <li><strong>Shortcuts</strong>: <code>Ctrl+S</code> Save · <code>Ctrl+Enter</code> Recompile · <code>Ctrl+F</code> Find · <code>Ctrl+/</code> Comment line.</li>
+              <li><strong>SyncTeX (PDF ↔ Code)</strong>: Toggle <strong>SyncTeX</strong> in the PDF Preview bar, type a page number (e.g. <code>7</code> + Enter), and click any line on the PDF to jump straight to its exact <code>.tex</code> file and line. Use <strong>To PDF</strong> in the editor to jump forward.</li>
+              <li><strong>Draft mode</strong>: Check one or more <code>\include{}</code> chapters in the Explorer to compile just those chapters faster via <code>-usepretex=\includeonly{...}</code> without modifying <code>main.tex</code>.</li>
+              <li><strong>Root-cause Quick Fixes</strong>: When a missing package triggers cascading errors, check the <strong>Root cause detected</strong> banner in Diagnostics and review the safe diff in <strong>Quick Fixes</strong> before applying.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Free Team Collaboration (20–40+ people, ₹0)</h3>
+            <ul>
+              <li><strong>1. Connect GitHub</strong>: Open any project → <strong>Collaborate</strong> sidebar → <strong>Connect GitHub</strong> (stored locally with <code>0600</code> permissions).</li>
+              <li><strong>2. Create a Private Repo</strong>: Use GitHub Free Private repos (unlimited private repos &amp; collaborators). Always keep unpublished drafts private.</li>
+              <li><strong>3. Daily Workflow</strong>: Always click <strong>Pull Latest</strong> before editing → save your changes → type a short message → <strong>Commit &amp; Push</strong>.</li>
+              <li><strong>4. Merge Conflicts</strong>: If two editors change the same line, the Conflict Helper offers 1-click <em>Keep Mine</em>, <em>Keep Theirs</em>, or <em>Keep Both</em>.</li>
+              <li><strong>5. LAN Share &amp; Review</strong>: Generate project-scoped Share Links (Viewer / Reviewer / Editor), use <strong>Who Edited</strong> line attribution, leave inline comments, and toggle <strong>Lock</strong> while editing a sensitive file.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Report a Bug (Reaches Maintainer)</h3>
+            <p>Found a crash, wrong diagnostic, or UI glitch? Safe system info (app version, OS, Python, installed TeX tools) is attached automatically — <strong>never</strong> your private <code>.tex</code> text.</p>
+            <label class="field-lbl">What happened &amp; steps to reproduce
+              <textarea id="homeBugDesc" class="ai-input" rows="3" placeholder="Example: In SyncTeX mode, clicking page 4 did not jump..."></textarea>
+            </label>
+            <label class="field-lbl">GitHub Issues URL (maintainer repo)
+              <input id="bugRepoUrl" class="modal-input" type="text" value="https://github.com/pradip43/texfast-studio/issues/new" />
+            </label>
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <button id="btnHomeBugSubmit" class="btn-compile" type="button">Open GitHub Bug Report</button>
+              <button id="btnHomeBugCopy" type="button">Copy Report Text</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       EDITOR STUDIO SHELL
+       ========================================================= -->
+  <div id="editorShell" class="editor-shell hidden">
+    <header class="topbar">
+      <div class="top-group">
+        <button id="btnBackHome" class="btn-home" type="button" title="Back to Home Dashboard">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Home</span>
+        </button>
+        <button id="btnBrandHome" class="brand-btn" type="button" title="Back to Projects Dashboard">
+          <div class="logo-box sm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 6h16M12 6v12M8 18h8" stroke-linecap="round"/></svg></div>
+          <span class="brand-name">TeXFast</span>
+        </button>
+        <div class="divider-v"></div>
+        <select id="projectSelect" class="project-select" title="Switch project"></select>
+        <button id="btnExport" class="btn-ghost" type="button" disabled>Export</button>
+        <label class="btn-ghost btn-like" for="zipInput">Import ZIP</label>
+        <input id="zipInput" type="file" accept=".zip" hidden />
+      </div>
+
+      <div class="top-group">
+        <div id="presenceStrip" class="presence-strip" title="Active collaborators"></div>
+        <button id="btnAiTop" class="btn-ai" type="button" title="Open Local AI Assist (Ollama)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>
+          <span>AI Assist</span>
+        </button>
+        <button id="btnCleanCache" class="btn-ghost" type="button" disabled title="Clear .build/ aux cache (keeps last_good.pdf)">Clean</button>
+        <select id="engineSelect" title="TeX engine">
+          <option value="auto">Auto</option>
+          <option value="pdflatex">pdfLaTeX</option>
+          <option value="xelatex">XeLaTeX</option>
+          <option value="lualatex">LuaLaTeX</option>
+        </select>
+        <label class="toggle-chip" title="Keep OFF unless compiling trusted local TikZ externalization">
+          <input id="chkShellEscape" type="checkbox" />
+          <span>shell-esc</span>
+        </label>
+        <label class="toggle-chip" title="Recompile automatically on save">
+          <input id="chkAutoCompile" type="checkbox" />
+          <span>Auto</span>
+        </label>
+        <button id="btnTheme" class="btn-icon" type="button" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+        </button>
+        <button id="btnCompile" class="btn-compile" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>Recompile</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <nav class="rail" aria-label="Editor views">
+        <button id="btnRailHome" class="rail-btn" type="button" title="Home Dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="rail-sep"></div>
+        <button class="rail-btn active" data-side="files" title="Explorer" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </button>
+        <button class="rail-btn" data-side="search" title="Project Search" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        </button>
+        <button class="rail-btn" data-side="outline" title="Outline" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14" stroke-linecap="round"/></svg>
+        </button>
+        <button class="rail-btn" data-side="cite" title="BibTeX Citations" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
+        <button class="rail-btn" data-side="history" title="History" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="rail-btn" data-side="collab" title="Collaborate, Share & Comments" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <button class="rail-btn rail-ai" data-side="ai" title="AI Assist (Local Ollama)" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>
+        </button>
+        <div class="rail-spacer"></div>
+        <button class="rail-btn" data-side="settings" title="Editor Settings" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </nav>
+
+      <aside class="pane pane-left" id="paneLeft">
+        <!-- Explorer -->
+        <div class="side-view" data-view="files">
+          <div class="pane-head"><span>EXPLORER</span></div>
+          <div class="explorer-actions">
+            <button id="btnNewFile" type="button">+File</button>
+            <button id="btnNewDir" type="button">+Dir</button>
+            <label class="mini-btn" for="uploadInput">Upload</label>
+            <input id="uploadInput" type="file" multiple hidden />
+            <button id="btnRenameFile" type="button">Ren</button>
+            <button id="btnDelFile" type="button">Del</button>
+          </div>
+          <div class="side-search"><input id="fileFilter" type="text" placeholder="Filter files..." /></div>
+          <div id="fileTree" class="file-tree"></div>
+          <div class="draft-panel">
+            <div class="draft-head">Draft mode (<code>\includeonly</code>)</div>
+            <div id="draftBody" class="draft-body">Open a project to detect chapters.</div>
+          </div>
+        </div>
+
+        <!-- Project Search -->
+        <div class="side-view hidden" data-view="search">
+          <div class="pane-head"><span>SEARCH PROJECT</span></div>
+          <div class="side-search">
+            <input id="projSearchInput" type="text" placeholder="Search across all .tex/.bib..." />
+          </div>
+          <div id="projSearchResults" class="side-list"><div class="draft-note">Type to search project files.</div></div>
+        </div>
+
+        <!-- Outline -->
+        <div class="side-view hidden" data-view="outline">
+          <div class="pane-head"><span>OUTLINE</span><button id="btnRefreshOutline" class="mini-btn" type="button">Refresh</button></div>
+          <div id="outlineList" class="side-list"></div>
+        </div>
+
+        <!-- Citations -->
+        <div class="side-view hidden" data-view="cite">
+          <div class="pane-head"><span>CITATIONS</span><button id="btnRefreshBib" class="mini-btn" type="button">Refresh</button></div>
+          <div class="side-search"><input id="bibFilter" type="text" placeholder="Search author, title, key..." /></div>
+          <div id="bibList" class="side-list"></div>
+        </div>
+
+        <!-- History -->
+        <div class="side-view hidden" data-view="history">
+          <div class="pane-head"><span>HISTORY</span><button id="btnRefreshHistory" class="mini-btn" type="button">Refresh</button></div>
+          <div id="historyList" class="side-list"></div>
+          <div class="pane-head trash-head"><span>TRASH (SOFT-DELETED)</span></div>
+          <div id="trashList" class="side-list trash-list"></div>
+        </div>
+
+        <!-- Collaboration, Share & Comments -->
+        <div class="side-view hidden" data-view="collab">
+          <div class="pane-head"><span>COLLABORATE</span><span id="roleBadge" class="mini-status">Owner</span></div>
+          <div class="collab-panel">
+            <div class="collab-sec">
+              <div class="collab-lbl">Your Identity</div>
+              <div class="collab-id-row">
+                <input id="collabName" type="text" placeholder="Your name" maxlength="32" />
+                <input id="collabColor" type="color" value="#3b82f6" title="Your cursor/badge color" />
+              </div>
+            </div>
+            <div class="collab-sec">
+              <div class="collab-lbl">Online Now (<span id="onlineCount">0</span>)</div>
+              <div id="onlineList" class="side-list compact-list"></div>
+            </div>
+            <div id="shareSection" class="collab-sec">
+              <div class="collab-lbl">Share Project Link</div>
+              <div class="collab-share-row">
+                <select id="shareRole">
+                  <option value="editor">Editor</option>
+                  <option value="reviewer">Reviewer</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+                <button id="btnCreateShare" type="button">Create Link</button>
+              </div>
+              <div id="shareList" class="side-list compact-list"></div>
+            </div>
+            <div class="collab-sec">
+              <div class="collab-lbl">Git &amp; GitHub Sync (Free Unlimited Teams)</div>
+              <div class="draft-note" style="margin-bottom:6px;">Tip: Always use a <strong>Private</strong> repo for unpublished drafts.</div>
+              <div class="collab-share-row" style="margin-bottom:6px;align-items:center;">
+                <span id="gitAuthBadge" class="draft-note" style="flex:1;">Checking GitHub login...</span>
+                <button id="btnGitConnect" type="button">Connect GitHub</button>
+              </div>
+              <div id="gitStatusLine" class="draft-note">Checking Git status...</div>
+              <div id="gitConflictsBox" class="hidden" style="margin:6px 0;"></div>
+              <div class="collab-share-row">
+                <button id="btnGitInit" type="button">Init Git</button>
+                <button id="btnGitPull" type="button">Pull Latest</button>
+              </div>
+              <div class="comment-compose">
+                <input id="gitRemoteInput" type="text" placeholder="https://github.com/team/repo.git" />
+                <button id="btnGitSaveRemote" type="button">Save</button>
+              </div>
+              <div class="comment-compose">
+                <input id="gitCommitMsg" type="text" placeholder="Commit message..." value="Update article" />
+                <button id="btnGitPush" type="button">Push</button>
+              </div>
+              <div id="gitHistoryList" class="side-list compact-list"></div>
+            </div>
+            <div class="collab-sec">
+              <div class="collab-lbl">Review Comments</div>
+              <div class="comment-compose">
+                <input id="commentText" type="text" placeholder="Add comment on current line..." maxlength="500" />
+                <button id="btnAddComment" type="button">Post</button>
+              </div>
+              <div id="commentList" class="side-list compact-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local AI Assist (Ollama) -->
+        <div class="side-view hidden" data-view="ai">
+          <div class="pane-head"><span>AI ASSIST</span><span id="aiBadge" class="mini-status">Checking</span></div>
+          <div class="ai-panel">
+            <label class="field-lbl">Model (Ollama)
+              <select id="aiModelSelect"><option value="qwen2.5:3b">qwen2.5:3b</option></select>
+            </label>
+            <label class="field-lbl">Context sent to local model
+              <select id="aiContextMode">
+                <option value="error_smart" selected>Compile errors + preamble (recommended)</option>
+                <option value="selection">Selected text</option>
+                <option value="file">Active file (first 10 KB)</option>
+                <option value="error">Latest diagnostics / error log</option>
+                <option value="none">No document context</option>
+              </select>
+            </label>
+            <div class="ai-chips">
+              <button type="button" data-ai-task="Explain the latest LaTeX error and suggest a minimal fix.">Explain Error</button>
+              <button type="button" data-ai-task="Make the selected text more concise while preserving all math, numbers, and citations.">Concise</button>
+              <button type="button" data-ai-task="Polish the selected text into clear academic prose without altering facts or equations.">Academic</button>
+              <button type="button" data-ai-task="Generate a clean booktabs LaTeX table matching this description.">Table Gen</button>
+              <button type="button" data-ai-task="Generate the LaTeX equation for this description.">Equation Gen</button>
+            </div>
+            <textarea id="aiPrompt" class="ai-input" rows="3" placeholder="Ask about your LaTeX, equations, or errors..."></textarea>
+            <button id="btnAiRun" class="btn-ai full" type="button">Ask Local AI</button>
+            <div class="ai-note">Supports Local Ollama, BYOK API key, or server Team AI Proxy (Settings). Never deletes original lines.</div>
+            <div id="aiOutputWrap" class="ai-output-wrap hidden">
+              <pre id="aiOutput" class="ai-output"></pre>
+              <div class="ai-out-actions">
+                <button id="btnAiInsert" type="button">Insert at Cursor</button>
+                <button id="btnAiCopy" type="button">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="side-view hidden" data-view="settings">
+          <div class="pane-head"><span>SETTINGS</span></div>
+          <div class="settings-panel">
+            <label class="field-lbl">Editor Font Size (<span id="fontSizeVal">12.5</span>px)
+              <input id="rngFontSize" type="range" min="11" max="18" step="0.5" value="12.5" />
+            </label>
+            <label class="field-lbl">Theme
+              <button id="btnSettingsTheme" type="button">Toggle Dark / Light</button>
+            </label>
+            <label class="field-lbl">Tab Size (spaces)
+              <select id="selTabSize">
+                <option value="2">2 spaces</option>
+                <option value="4">4 spaces</option>
+              </select>
+            </label>
+            <label class="field-lbl">Default Compile Engine
+              <select id="selDefaultEngine">
+                <option value="auto">Auto</option>
+                <option value="pdflatex">pdflatex</option>
+                <option value="xelatex">xelatex</option>
+                <option value="lualatex">lualatex</option>
+              </select>
+            </label>
+            <label class="field-lbl">Auto-Save Interval
+              <select id="selAutoSave">
+                <option value="0">Off (manual Ctrl+S)</option>
+                <option value="15">Every 15 seconds</option>
+                <option value="30">Every 30 seconds</option>
+                <option value="60">Every 60 seconds</option>
+              </select>
+            </label>
+            <label class="field-lbl" style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
+              <input id="chkWordWrap" type="checkbox" />
+              <span>Word wrap in editor</span>
+            </label>
+            <label class="field-lbl" style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
+              <input id="chkSpellCheck" type="checkbox" />
+              <span>Browser spellcheck in editor</span>
+            </label>
+            <button id="btnResetSettings" type="button" class="btn-outline" style="width:100%;">Reset Editor Defaults</button>
+            <label class="field-lbl">AI Provider
+              <select id="aiProviderSelect">
+                <option value="ollama">Local Ollama (Offline)</option>
+                <option value="openai_compat">BYOK OpenAI-Compatible API</option>
+              </select>
+            </label>
+            <div id="byokFields" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+              <label class="field-lbl">API Base URL
+                <input id="byokUrl" type="text" placeholder="https://api.openai.com/v1" />
+              </label>
+              <label class="field-lbl">Model Name
+                <input id="byokModel" type="text" placeholder="gpt-4o-mini" />
+              </label>
+              <label class="field-lbl">API Key (stored locally only)
+                <input id="byokKey" type="password" placeholder="sk-..." />
+              </label>
+            </div>
+            <div class="sys-card">
+              <div class="sys-row"><span class="sdot ok"></span><span>Security Defaults</span></div>
+              <div class="sys-sub"><code>-no-shell-escape</code> is enforced by default on every build. Deleted files move to <code>.trash/</code>.</div>
+            </div>
+            <div class="sys-card">
+              <div class="sys-row"><span>Help &amp; Feedback</span></div>
+              <div class="sys-sub" style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                <button id="btnEdBugSubmit" type="button">Report a Bug (GitHub)</button>
+                <button id="btnEdBugCopy" type="button">Copy Bug Diagnostics</button>
+              </div>
+            </div>
+            <div class="sys-card">
+              <div class="sys-row"><span>Shortcuts</span></div>
+              <div class="sys-sub">
+                <code>Ctrl+S</code> Save · <code>Ctrl+Enter</code> Recompile<br/>
+                <code>Ctrl+F</code> Find · <code>Ctrl+/</code> Toggle Comment
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="resizer" data-resize="left"></div>
+
+      <!-- Center Editor -->
+      <main class="pane pane-center" id="paneCenter">
+        <div id="tabBar" class="tab-bar"></div>
+        <div class="editor-toolbar">
+          <div class="snippet-group">
+            <button type="button" data-fmt="bold" title="Bold (\textbf{})"><strong>B</strong></button>
+            <button type="button" data-fmt="italic" title="Italic (\textit{})"><em>I</em></button>
+            <button type="button" data-fmt="underline" title="Underline (\underline{})"><u>U</u></button>
+            <button type="button" data-fmt="math" title="Inline math ($...$)">$x$</button>
+            <button type="button" data-fmt="comment" title="Toggle % comment (Ctrl+/)">%</button>
+            <span class="tb-sep"></span>
+            <button type="button" data-snippet="list" title="Bullet list">List</button>
+            <button type="button" data-snippet="link" title="Hyperlink (\href)">Link</button>
+            <button type="button" data-snippet="ref" title="Cross-reference (\ref)">Ref</button>
+            <button type="button" data-snippet="figure" title="Figure">Fig</button>
+            <button type="button" data-snippet="table" title="booktabs Table">Table</button>
+            <button type="button" data-snippet="chart" title="PGFPlots Chart">Chart</button>
+            <button type="button" data-snippet="equation" title="Equation">Eq</button>
+          </div>
+          <div class="snippet-group">
+            <button id="btnUndo" type="button" title="Undo (Ctrl+Z)">↶</button>
+            <button id="btnRedo" type="button" title="Redo (Ctrl+Y)">↷</button>
+            <button id="btnFind" type="button" title="Find / Replace (Ctrl+F)">Find</button>
+            <button id="btnBlame" type="button" title="Show who edited each line">Who Edited</button>
+            <button id="btnLockFile" type="button" title="Soft-lock active file while editing">Lock</button>
+            <button id="btnJumpPdf" type="button" title="Jump from cursor to PDF (SyncTeX forward)">To PDF</button>
+            <button id="btnSave" type="button" title="Save (Ctrl+S)" disabled>Save</button>
+          </div>
+        </div>
+
+        <div id="findBar" class="find-bar hidden">
+          <input id="findInput" type="text" placeholder="Find..." />
+          <input id="replaceInput" type="text" placeholder="Replace..." />
+          <button id="btnFindNext" type="button">Next</button>
+          <button id="btnReplaceOne" type="button">Replace</button>
+          <button id="btnFindClose" type="button">×</button>
+        </div>
+
+        <div id="editorWrap" class="editor-wrap">
+          <pre id="blameGutter" class="blame-gutter hidden" aria-hidden="true"></pre>
+          <pre id="lineNums" class="line-nums">1</pre>
+          <div class="code-stage">
+            <pre id="highlightLayer" class="highlight-layer" aria-hidden="true"></pre>
+            <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Open a .tex, .bib, or .csv file from the explorer..."></textarea>
+          </div>
+        </div>
+
+        <div id="imagePreview" class="rich-preview hidden">
+          <img id="previewImg" alt="Figure preview" />
+          <div class="preview-meta"><span id="previewDims"></span><button id="btnCopyInclude" type="button">Copy \includegraphics</button></div>
+        </div>
+
+        <div id="pdfAssetPreview" class="rich-preview hidden">
+          <iframe id="pdfAssetFrame" title="PDF Figure Preview"></iframe>
+          <div class="preview-meta"><span>Vector PDF figure</span><button id="btnCopyPdfInclude" type="button">Copy \includegraphics</button></div>
+        </div>
+
+        <div id="csvPreview" class="csv-preview hidden"></div>
+
+        <section class="diag-drawer" id="diagDrawer">
+          <div class="diag-head">
+            <div class="drawer-tabs">
+              <button class="dtab active" data-dtab="diags" type="button">Diagnostics <span id="diagCount" class="pill-count">0</span></button>
+              <button class="dtab" data-dtab="fixes" type="button">Quick Fixes <span id="fixCount" class="pill-count">0</span></button>
+              <button class="dtab" data-dtab="log" type="button">TeX Log</button>
+            </div>
+            <button id="btnToggleDiag" class="mini-btn" type="button">Hide</button>
+          </div>
+          <div id="drawerBody" class="drawer-body">
+            <div id="diagList" class="diag-pane"></div>
+            <div id="fixList" class="diag-pane hidden"></div>
+            <pre id="logView" class="log-view hidden">No compile log yet.</pre>
+          </div>
+        </section>
+      </main>
+
+      <div class="resizer" data-resize="right"></div>
+
+      <section class="pane pane-right" id="paneRight">
+        <div class="pane-head">
+          <span>PDF PREVIEW</span>
+          <div class="synctex-toolbar">
+            <button id="btnReloadPdf" class="mini-btn" type="button" title="Reload PDF preview (recover if a link navigated inside the frame)">↻</button>
+            <button id="btnSyncTexMode" class="mini-btn" type="button" title="Switch to clickable SyncTeX view (click PDF to jump to code)">SyncTeX</button>
+            <span id="pdfSyncNav" class="synctex-nav hidden">
+              <button id="btnSyncPrev" class="mini-btn" type="button" title="Previous page">‹</button>
+              <input id="syncPageInput" class="sync-page-input" type="number" min="1" value="1" title="Type page number and press Enter" /><span id="syncPageTotal" class="sync-page-info">/ 1</span>
+              <button id="btnSyncNext" class="mini-btn" type="button" title="Next page">›</button>
+            </span>
+            <span id="pdfNote" class="pdf-note"></span>
+          </div>
+        </div>
+        <div id="pdfBanner" class="pdf-banner hidden"></div>
+        <div id="pdfEmpty" class="pdf-empty hidden">
+          <div class="pdf-empty-card">
+            <div class="pdf-empty-icon">PDF</div>
+            <h3>Not compiled yet</h3>
+            <p>Click <strong>Recompile</strong> to build your document and preview it here.</p>
+            <button id="btnPdfEmptyCompile" class="btn-compile" type="button">Compile Now</button>
+          </div>
+        </div>
+        <iframe id="pdfFrame" class="pdf-frame" title="Compiled PDF preview (Ctrl+Click links to open in a new tab, or use Back button)"></iframe>
+        <div id="pdfSyncStage" class="synctex-stage hidden">
+          <div class="synctex-hint">Click anywhere on the page to jump to its exact .tex line</div>
+          <div id="pdfSyncPageWrap" class="synctex-page-wrap">
+            <img id="pdfSyncImg" class="synctex-img" alt="Rendered PDF page for SyncTeX click-to-jump" />
+            <div id="pdfSyncMarker" class="synctex-marker hidden"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <div class="status-group">
+        <span id="statusDot" class="sdot"></span>
+        <span id="statusText">Ready</span>
+        <span class="ssep">|</span>
+        <span id="statusShell">-no-shell-escape ON</span>
+        <span class="ssep">|</span>
+        <span id="statusWords" title="Estimated project word count">0 words</span>
+      </div>
+      <div class="status-group">
+        <span id="statusCursor">Ln 1, Col 1</span>
+        <span class="ssep">|</span>
+        <span id="statusSize">0 B</span>
+        <span class="ssep">|</span>
+        <span id="statusBuildTime">—</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Create New Project</h3>
+      <label class="field-lbl">Project name<input id="newProjName" type="text" placeholder="my_thesis_2026" /></label>
+      <label class="field-lbl">Template<select id="newProjTemplate"></select></label>
+      <div class="modal-actions">
+        <button id="btnCancelModal" type="button">Cancel</button>
+        <button id="btnConfirmNewProj" class="btn-compile" type="button">Create &amp; Open</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Custom Dialog Modal (replaces ALL browser prompt/confirm/alert) -->
+  <div id="appDialogBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="appDialogTitle">Dialog</h3>
+      <p id="appDialogMessage" class="modal-msg"></p>
+      <input id="appDialogInput" class="modal-input hidden" type="text" />
+      <div id="appDialogError" class="modal-err hidden"></div>
+      <div class="modal-actions">
+        <button id="appDialogCancel" type="button">Cancel</button>
+        <button id="appDialogOk" class="btn-compile" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Container -->
+  <div id="toastHost" class="toast-host"></div>
+
+  <script src="/static/studio.js"></script>
+</body>
+</html>

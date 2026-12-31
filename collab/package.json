@@ -1,0 +1,14 @@
+{
+  "name": "texfast-collab-server",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional Hocuspocus + Yjs CRDT WebSocket server for character-by-character internet-scale collaboration.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "^2.15.0",
+    "yjs": "^13.6.20"
+  }
+}

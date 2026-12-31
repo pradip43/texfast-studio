@@ -1,0 +1,22 @@
+services:
+  texfast:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+    working_dir: /app
+    volumes:
+      - .:/app
+      - texfast_projects:/data/projects
+    environment:
+      # Optional: enable server-side Team AI Proxy (keep real keys in .env, never in git)
+      TEXFAST_AI_API_KEY: ${TEXFAST_AI_API_KEY:-}
+      TEXFAST_AI_API_URL: ${TEXFAST_AI_API_URL:-https://api.openai.com/v1}
+      TEXFAST_AI_MODEL: ${TEXFAST_AI_MODEL:-gpt-4o-mini}
+      TEXFAST_AI_DAILY_LIMIT: ${TEXFAST_AI_DAILY_LIMIT:-30}
+    command: ["python3", "app.py", "--host", "0.0.0.0", "--port", "8765", "--projects-dir", "/data/projects"]
+    ports:
+      - "127.0.0.1:8765:8765"
+    restart: unless-stopped
+
+volumes:
+  texfast_projects:
