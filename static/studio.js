@@ -1585,18 +1585,37 @@
 
   document.querySelectorAll(".resizer").forEach((bar) => {
     bar.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
       e.preventDefault();
       const side = bar.dataset.resize;
       const startX = e.clientX;
       const target = side === "left" ? $("paneLeft") : $("paneRight");
       const startW = target.getBoundingClientRect().width;
+      const pdf = $("pdfFrame");
+      const prevPdfPE = pdf ? pdf.style.pointerEvents : "";
+      const prevCursor = document.body.style.cursor;
+      const prevSelect = document.body.style.userSelect;
+      if (pdf) pdf.style.pointerEvents = "none";
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      const onUp = () => {
+        if (pdf) pdf.style.pointerEvents = prevPdfPE;
+        document.body.style.cursor = prevCursor;
+        document.body.style.userSelect = prevSelect;
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("blur", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
       const onMove = (ev) => {
+        if ((ev.buttons & 1) === 0) { onUp(); return; }
         const dx = ev.clientX - startX;
         target.style.width = Math.max(180, Math.min(760, side === "left" ? startW + dx : startW - dx)) + "px";
       };
-      const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
+      window.addEventListener("blur", onUp);
+      window.addEventListener("pointercancel", onUp);
     });
   });
 
@@ -1672,7 +1691,7 @@
         const dot = document.createElement("span");
         dot.className = "presence-dot";
         dot.style.background = u.color || "#3b82f6";
-        dot.textContent = (u.name || "?").slice(0, 1).toUpperCase();
+        dot.textContent = (u.author || u.name || "?").slice(0, 1).toUpperCase();
         dot.title = `${u.author || u.name || "Guest"}${u.file ? " — " + u.file : ""}`;
         strip.appendChild(dot);
       }
@@ -1682,7 +1701,7 @@
       for (const u of users) {
         const row = document.createElement("div");
         row.className = "share-card";
-        row.innerHTML = `<div class="share-card-top"><span><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${escapeHtml(u.color || "#3b82f6")};margin-right:6px;"></span><strong>${escapeHtml(u.author || u.author || u.name || "Guest")}</strong></span><span class="diag-meta">${escapeHtml(u.file || "")}</span></div>`;
+        row.innerHTML = `<div class="share-card-top"><span><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${escapeHtml(u.color || "#3b82f6")};margin-right:6px;"></span><strong>${escapeHtml(u.author || u.name || "Guest")}</strong></span><span class="diag-meta">${escapeHtml(u.file || "")}</span></div>`;
         onlineList.appendChild(row);
       }
     }

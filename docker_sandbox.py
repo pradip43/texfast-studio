@@ -33,6 +33,7 @@ def build_sandboxed_compile_cmd(
     cpus: str = "1.0",
     pids_limit: int = 64,
     uid_gid: str = "1000:1000",
+    allowed_root: Path | None = None,
 ) -> List[str]:
     eng = engine if engine in ("pdflatex", "xelatex", "lualatex") else "pdflatex"
     eng_flag = f"-{eng}" if eng != "pdflatex" else "-pdf"
@@ -43,6 +44,12 @@ def build_sandboxed_compile_cmd(
         safe_main = safe_main[2:]
     if not safe_main or safe_main.startswith("-") or ".." in safe_main.split("/") or safe_main.startswith("/"):
         raise ValueError(f"Unsafe main TeX path for sandbox compile: {main_rel!r}")
+
+    resolved_build = build_dir.resolve()
+    if allowed_root is not None:
+        root_resolved = allowed_root.resolve()
+        if not resolved_build.is_relative_to(root_resolved):
+            raise PermissionError(f"Build directory escapes allowed root: {resolved_build}")
 
     return [
         "docker", "run",
@@ -56,7 +63,7 @@ def build_sandboxed_compile_cmd(
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
         f"--user={uid_gid}",
-        "-v", f"{build_dir.resolve()}:/work:rw",
+        "-v", f"{resolved_build}:/work:rw",
         "-w", "/work",
         image,
         "latexmk",

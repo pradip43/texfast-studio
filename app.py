@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""TeXFast Studio v1.9.2 — High-craft local-first LaTeX studio (pure Python stdlib).
+r"""TeXFast Studio v1.9.4 — High-craft local-first LaTeX studio (pure Python stdlib).
 
 Features:
 - Streaming uploads & ZIP import (handles large theses, high-res figures, PDF/EPS/SVG/CSV)
@@ -638,6 +638,8 @@ def compile_project(
     t0 = time.perf_counter()
     try:
         safe_tex_env = os.environ.copy()
+        if not safe_tex_env.get("PATH"):
+            safe_tex_env["PATH"] = os.defpath
         safe_tex_env["openin_any"] = "r"  # TeX Live 2024+: "p" breaks lualatex luaotfload reading ScriptExtensions.txt
         safe_tex_env["openout_any"] = "p"
         p_obj = subprocess.Popen(
@@ -1397,7 +1399,7 @@ def make_handler(projects_dir: Path):
                 if path == "/api/system-info":
                     import platform
                     return self._send_json(200, {
-                        "version": "1.9.2",
+                        "version": "1.9.4",
                         "os": platform.platform(),
                         "python": platform.python_version(),
                         "tools": {
@@ -2361,7 +2363,7 @@ def _synctex_forward(project_dir: Path, rel_file: str, line_no: int) -> dict:
         return {"ok": False, "error": f"SyncTeX forward error: {exc}"}
 
 def main():
-    parser = argparse.ArgumentParser(description="Run TeXFast Studio v1.9.2 locally.")
+    parser = argparse.ArgumentParser(description="Run TeXFast Studio v1.9.4 locally.")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Port (default: 8765)")
     parser.add_argument(
@@ -2377,24 +2379,50 @@ def main():
     class FastHTTPServer(ThreadingHTTPServer):
         request_queue_size = 128
         daemon_threads = True
-    url = f"http://{args.host}:{args.port}"
-    try:
-        server = FastHTTPServer((args.host, args.port), make_handler(projects_dir))
-    except OSError as exc:
-        if exc.errno == 98:  # EADDRINUSE
-            print(f"TeXFast Studio is already running at {url}")
-            if args.app_window:
-                for browser in ("google-chrome", "chromium", "chromium-browser"):
-                    if shutil.which(browser):
-                        subprocess.Popen(
-                            [browser, "--new-window", url, "--window-size=1440,900"],
-                            stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL,
-                        )
-                        break
-            return
-        raise
-    print(f"TeXFast Studio v1.9.2 running at {url}")
+    def _is_texfast_at(check_url: str) -> bool:
+        try:
+            with urllib.request.urlopen(check_url + "/api/system-info", timeout=0.6) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                return isinstance(data, dict) and ("version" in data or "tex_ok" in data)
+        except Exception:
+            return False
+
+    def _open_browser_window(target_url: str) -> None:
+        for browser in ("google-chrome", "chromium", "chromium-browser"):
+            if shutil.which(browser):
+                subprocess.Popen(
+                    [browser, "--new-window", target_url, "--window-size=1440,900"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                break
+
+    handler_cls = make_handler(projects_dir)
+    server = None
+    bound_port = args.port
+    url = f"http://{args.host}:{bound_port}"
+    for offset in range(21):
+        cand_port = args.port + offset
+        cand_url = f"http://{args.host}:{cand_port}"
+        try:
+            server = FastHTTPServer((args.host, cand_port), handler_cls)
+            bound_port = cand_port
+            url = cand_url
+            if offset > 0:
+                print(f"Port {args.port} is in use by another app — using {url}")
+            break
+        except OSError as exc:
+            if exc.errno == 98:  # EADDRINUSE
+                if offset == 0 and _is_texfast_at(cand_url):
+                    print(f"TeXFast Studio is already running at {cand_url}")
+                    if args.app_window:
+                        _open_browser_window(cand_url)
+                    return
+                continue
+            raise
+    if server is None:
+        raise RuntimeError(f"No free port found in range {args.port}–{args.port + 20}")
+    print(f"TeXFast Studio v1.9.4 running at {url}")
     print(f"Projects directory: {projects_dir}")
     print("Security: -no-shell-escape is ON by default.")
 
