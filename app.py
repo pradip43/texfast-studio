@@ -35,6 +35,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, unquote, urlparse
 import urllib.request
+import webbrowser
 import urllib.error
 import zipfile
 
@@ -2388,14 +2389,26 @@ def main():
             return False
 
     def _open_browser_window(target_url: str) -> None:
-        for browser in ("google-chrome", "chromium", "chromium-browser"):
+        for browser in ("google-chrome", "chromium", "chromium-browser", "brave-browser", "microsoft-edge"):
             if shutil.which(browser):
                 subprocess.Popen(
                     [browser, "--new-window", target_url, "--window-size=1440,900"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                break
+                return
+        for browser in ("firefox", "xdg-open"):
+            if shutil.which(browser):
+                subprocess.Popen(
+                    [browser, target_url],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                return
+        try:
+            webbrowser.open(target_url, new=1)
+        except Exception:
+            pass
 
     handler_cls = make_handler(projects_dir)
     server = None
@@ -2427,14 +2440,7 @@ def main():
     print("Security: -no-shell-escape is ON by default.")
 
     if args.app_window:
-        for browser in ("google-chrome", "chromium", "chromium-browser"):
-            if shutil.which(browser):
-                subprocess.Popen(
-                    [browser, "--new-window", url, "--window-size=1440,900"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-                break
+        _open_browser_window(url)
 
     try:
         server.serve_forever()

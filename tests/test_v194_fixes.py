@@ -117,3 +117,9 @@ class TestV194Fixes(unittest.TestCase):
         self.assertIn('pdf.style.pointerEvents = "none"', js)
         self.assertIn("if ((ev.buttons & 1) === 0) { onUp(); return; }", js)
         self.assertIn('window.addEventListener("blur", onUp)', js)
+
+    def test_browser_fallback_covers_non_chrome(self):
+        app_src = Path("app.py").read_text(encoding="utf-8")
+        for needle in ("google-chrome", "chromium", "brave-browser", "firefox", "xdg-open", "webbrowser.open"):
+            self.assertIn(needle, app_src)
+        self.assertEqual(app_src.count('"--new-window"'), 1)
