@@ -104,7 +104,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .logo-box.sm { width: 22px; height: 22px; border-radius: 6px; }
 
 /* =========================================================
-   HOME DASHBOARD — Refined Overleaf-inspired minimal UI
+   HOME DASHBOARD — Minimal table-first UI
    ========================================================= */
 .home-view {
   height: 100%; display: flex;
@@ -255,7 +255,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   border-color: #1f883d; font-weight: 600;
 }
 
-/* Overleaf-style project table */
+/* Minimal project table */
 .proj-table-wrap {
   background: var(--panel);
   border: 1px solid var(--border);
