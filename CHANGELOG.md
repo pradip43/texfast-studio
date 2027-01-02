@@ -2,6 +2,17 @@
 
 All notable changes to TeXFast Studio are documented in this file.
 
+## [1.9.5] - 2027-01-02
+
+### Changed
+- **Minimal Overleaf-style Home Dashboard (`static/index.html`, `static/studio.css`, `static/studio.js`)**: Replaced heavy gradient cards and 3-column stat boxes with a flat, calm projects table (default **List** view), compact inline summary line, underline status tabs, subtle forest-green accents (`#1f883d`), hover-revealed icon actions, and single-line `+ Template` starter pills.
+- **Balanced pagination & labels (`static/studio.js`)**: Added **Show all X projects** toggle to **List** view (10 most recent by default) and bumped **Grid** view cap from `8` → `9` (clean 3×3 grid), with singular/plural `1 file` grammar fix.
+- **Clickable table rows**: Clicking anywhere on a project row opens it directly.
+
+### Fixed
+- **Grid card action buttons (`static/studio.css`)**: Removed a legacy rule that stacked **Open** and icon buttons vertically in Grid view; aligned **Use template** buttons along a shared baseline across template rows.
+- **Version sync**: Bumped all version strings (including the sidebar label in `static/index.html`) to `1.9.5` and added a regression check in `tests/test_v194_fixes.py`.
+
 ## [1.9.4] - 2027-01-01
 
 ### Fixed
