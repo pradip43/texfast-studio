@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""TeXFast Studio v1.9.4 — High-craft local-first LaTeX studio (pure Python stdlib).
+r"""TeXFast Studio v1.9.5 — High-craft local-first LaTeX studio (pure Python stdlib).
 
 Features:
 - Streaming uploads & ZIP import (handles large theses, high-res figures, PDF/EPS/SVG/CSV)
@@ -1399,7 +1399,7 @@ def make_handler(projects_dir: Path):
                 if path == "/api/system-info":
                     import platform
                     return self._send_json(200, {
-                        "version": "1.9.4",
+                        "version": "1.9.5",
                         "os": platform.platform(),
                         "python": platform.python_version(),
                         "tools": {
@@ -2363,7 +2363,7 @@ def _synctex_forward(project_dir: Path, rel_file: str, line_no: int) -> dict:
         return {"ok": False, "error": f"SyncTeX forward error: {exc}"}
 
 def main():
-    parser = argparse.ArgumentParser(description="Run TeXFast Studio v1.9.4 locally.")
+    parser = argparse.ArgumentParser(description="Run TeXFast Studio v1.9.5 locally.")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Port (default: 8765)")
     parser.add_argument(
@@ -2422,7 +2422,7 @@ def main():
             raise
     if server is None:
         raise RuntimeError(f"No free port found in range {args.port}–{args.port + 20}")
-    print(f"TeXFast Studio v1.9.4 running at {url}")
+    print(f"TeXFast Studio v1.9.5 running at {url}")
     print(f"Projects directory: {projects_dir}")
     print("Security: -no-shell-escape is ON by default.")
 

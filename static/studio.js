@@ -44,7 +44,7 @@
     projectDetails: [],
     templates: [],
     tplCategory: "All",
-    viewMode: "grid",
+    viewMode: "list",
     homeFilter: "all", // "all" | "pinned" | "archived"
     pFilter: "all",
     showAllProjects: false,
@@ -377,7 +377,7 @@
     document.querySelectorAll(".hs-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.hnav === panel));
     if (panel === "projects" || panel === "pinned" || panel === "archived") {
       state.homeFilter = panel === "pinned" ? "pinned" : (panel === "archived" ? "archived" : "all");
-      $("homeHeading").textContent = panel === "pinned" ? "Pinned Projects" : (panel === "archived" ? "Archived Projects" : "Your Projects");
+      $("homeHeading").textContent = panel === "pinned" ? "Pinned Projects" : (panel === "archived" ? "Archived Projects" : "All Projects");
       $("hpanelProjects").classList.remove("hidden");
       $("hpanelTemplates").classList.add("hidden");
       $("hpanelTeams").classList.add("hidden");
@@ -407,124 +407,245 @@
     else if (sortBy === "size") items.sort((a, b) => (b.size_bytes || 0) - (a.size_bytes || 0));
     else items.sort((a, b) => (b.updated_ts || 0) - (a.updated_ts || 0));
 
-    const limit = (!q && !state.showAllProjects && state.viewMode !== "list" && state.homeFilter === "all") ? 6 : items.length;
+    const isList = state.viewMode === "list";
+    const pageCap = isList ? 10 : 9;
+    const canCollapse = !q && state.homeFilter === "all" && state.pFilter === "all";
+    const limit = (canCollapse && !state.showAllProjects) ? pageCap : items.length;
     const totalFiltered = items.length;
     const visibleItems = items.slice(0, limit);
     const moreWrap = $("projectShowMoreWrap");
     const moreBtn = $("btnShowMoreProjects");
     if (moreWrap && moreBtn) {
-      if (totalFiltered > 6 && !q && state.viewMode !== "list" && state.homeFilter === "all") {
+      if (canCollapse && totalFiltered > pageCap) {
         moreWrap.classList.remove("hidden");
-        moreBtn.textContent = state.showAllProjects ? "Show top 6 recent" : `Show all ${totalFiltered} projects`;
+        moreBtn.textContent = state.showAllProjects ? `Show top ${pageCap} recent` : `Show all ${totalFiltered} projects`;
       } else {
         moreWrap.classList.add("hidden");
       }
     }
 
-    projectGrid.classList.toggle("list-view", state.viewMode === "list");
+    const tableHead = $("projTableHead");
+    const tableWrap = projectGrid.closest(".proj-table-wrap");
+    if (tableHead) tableHead.classList.toggle("hidden", !isList || !items.length);
+    if (tableWrap) tableWrap.classList.toggle("grid-mode", !isList);
+
+    projectGrid.classList.toggle("list-view", isList);
     projectGrid.innerHTML = "";
     if (!items.length) {
-      projectGrid.innerHTML = `<div class="empty-card">${state.homeFilter === "archived" ? "No archived projects." : (state.homeFilter === "pinned" ? "No pinned projects yet. Click the ★ on any project card." : "No projects match this filter.")}</div>`;
+      const emptyMsg = state.homeFilter === "archived"
+        ? "No archived projects."
+        : (state.homeFilter === "pinned" ? "No pinned projects yet. Click ☆ next to any project." : "No projects match this filter.");
+      projectGrid.innerHTML = `<div class="empty-card">${escapeHtml(emptyMsg)}</div>`;
       return;
     }
 
+    const openProj = async (name) => { await loadProjects(name); showEditor(); };
+    const togglePin = async (p, e) => {
+      e.stopPropagation();
+      try {
+        await api("/api/projects/pin", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: p.name, pinned: !p.pinned }),
+        });
+        await refreshHome();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    const copyProj = async (p) => {
+      const nextName = await uiPrompt("Duplicate Project", `${p.name}_copy`, "Enter a name for the copy:");
+      if (!nextName) return;
+      try {
+        await api("/api/projects/duplicate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: p.name, name: nextName }),
+        });
+        toast(`Duplicated to ${nextName}`, "ok");
+        await refreshHome();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    const toggleArchive = async (p) => {
+      try {
+        await api("/api/projects/archive", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: p.name, archived: !p.archived }),
+        });
+        toast(p.archived ? `Restored ${p.name}` : `Archived ${p.name}`, "ok");
+        await refreshHome();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    const deleteProj = async (p) => {
+      const ok = await uiConfirm("Move Project to Trash?", `"${p.name}" will be moved safely to projects/.trash/.`, "Move to Trash");
+      if (!ok) return;
+      try {
+        await api("/api/projects/delete", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: p.name }),
+        });
+        toast(`Moved ${p.name} to .trash/`, "ok");
+        await refreshHome();
+      } catch (err) { toast(err.message, "err"); }
+    };
+
     for (const p of visibleItems) {
-      const card = document.createElement("div");
-      card.className = "proj-card";
-      const pinBtnHtml = `<button class="pin-btn ${p.pinned ? "pinned" : ""}" type="button" title="${p.pinned ? "Unpin" : "Pin project"}">${p.pinned ? "★" : "☆"}</button>`;
-      card.innerHTML =
-        docThumbHtml(p.doc_class, p.doc_class || "tex", pinBtnHtml) +
-        `<div class="card-body">` +
-          `<div>` +
-            `<div class="card-title" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>` +
-            `<div class="card-meta">${p.file_count} files · ${fmtBytes(p.size_bytes)} · ${escapeHtml(p.updated_label)}</div>` +
-            `<div class="card-meta">${p.has_last_good ? '<span class="ok-badge">● PDF ready</span>' : 'Not compiled yet'}</div>` +
-          `</div>` +
-          `<div class="card-actions"></div>` +
-        `</div>`;
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = "pin-inline" + (p.pinned ? " pinned" : "");
+      pinBtn.title = p.pinned ? "Unpin" : "Pin project";
+      pinBtn.textContent = p.pinned ? "★" : "☆";
+      pinBtn.addEventListener("click", (e) => togglePin(p, e));
 
-      card.querySelector(".pin-btn").addEventListener("click", async (e) => {
-        e.stopPropagation();
-        try {
-          await api("/api/projects/pin", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: p.name, pinned: !p.pinned }),
-          });
-          await refreshHome();
-        } catch (err) { toast(err.message, "err"); }
-      });
+      const makeIconBtn = (svgPath, label, cls = "", onClick = null) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "icon-act-btn" + (cls ? " " + cls : "");
+        b.title = label;
+        b.setAttribute("aria-label", label);
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>`;
+        if (onClick) b.addEventListener("click", onClick);
+        return b;
+      };
 
-      const actions = card.querySelector(".card-actions");
       const bOpen = document.createElement("button");
-      bOpen.type = "button"; bOpen.className = "btn-compile"; bOpen.textContent = "Open";
-      bOpen.addEventListener("click", async () => { await loadProjects(p.name); showEditor(); });
+      bOpen.type = "button";
+      bOpen.className = isList ? "pr-open-pill" : "btn-compile";
+      bOpen.textContent = "Open";
+      bOpen.addEventListener("click", () => openProj(p.name));
 
-      const bExp = document.createElement("button");
-      bExp.type = "button"; bExp.textContent = "Export";
-      bExp.addEventListener("click", () => { window.location.href = `/api/project/${encodeURIComponent(p.name)}/export`; });
+      const bDup = makeIconBtn(
+        '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        "Duplicate project", "", () => copyProj(p)
+      );
+      const bExp = makeIconBtn(
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        "Export ZIP", "", () => { window.location.href = `/api/project/${encodeURIComponent(p.name)}/export`; }
+      );
+      const bArch = makeIconBtn(
+        p.archived
+          ? '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'
+          : '<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/>',
+        p.archived ? "Restore project" : "Archive project", "", () => toggleArchive(p)
+      );
+      const bDel = makeIconBtn(
+        '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+        "Move to Trash", "danger", () => deleteProj(p)
+      );
 
-      const bDup = document.createElement("button");
-      bDup.type = "button"; bDup.textContent = "Copy";
-      bDup.addEventListener("click", async () => {
-        const nextName = await uiPrompt("Duplicate Project", `${p.name}_copy`, "Enter a name for the copy:");
-        if (!nextName) return;
-        try {
-          await api("/api/projects/duplicate", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ source: p.name, name: nextName }),
-          });
-          toast(`Duplicated to ${nextName}`, "ok");
-          await refreshHome();
-        } catch (err) { toast(err.message, "err"); }
-      });
+      const makeStatusBadge = () => {
+        const span = document.createElement("span");
+        span.className = "pr-status" + (p.has_last_good ? " ready" : "");
+        const dot = document.createElement("span");
+        dot.className = "pr-status-dot";
+        span.append(dot, document.createTextNode(p.has_last_good ? "PDF ready" : "Not compiled"));
+        return span;
+      };
 
-      const bArch = document.createElement("button");
-      bArch.type = "button";
-      bArch.textContent = p.archived ? "Unarchive" : "Archive";
-      bArch.title = p.archived ? "Move back to active projects" : "Hide from main list without deleting";
-      bArch.addEventListener("click", async () => {
-        try {
-          await api("/api/projects/archive", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: p.name, archived: !p.archived }),
-          });
-          toast(p.archived ? `Restored ${p.name}` : `Archived ${p.name}`, "ok");
-          await refreshHome();
-        } catch (err) { toast(err.message, "err"); }
-      });
+      const makeDocIcon = () => {
+        const ic = document.createElement("span");
+        ic.className = "pr-doc-icon";
+        ic.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        return ic;
+      };
 
-      const bDel = document.createElement("button");
-      bDel.type = "button"; bDel.className = "btn-danger-ghost"; bDel.textContent = "Delete";
-      bDel.addEventListener("click", async () => {
-        const ok = await uiConfirm("Move Project to Trash?", `"${p.name}" will be moved safely to projects/.trash/.`, "Move to Trash");
-        if (!ok) return;
-        try {
-          await api("/api/projects/delete", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: p.name }),
-          });
-          toast(`Moved ${p.name} to .trash/`, "ok");
-          await refreshHome();
-        } catch (err) { toast(err.message, "err"); }
-      });
+      if (isList) {
+        const row = document.createElement("div");
+        row.className = "proj-row";
 
-      actions.append(bOpen, bExp, bDup, bArch, bDel);
-      projectGrid.appendChild(card);
+        const titleCell = document.createElement("div");
+        titleCell.className = "pr-title-cell";
+        const nameBtn = document.createElement("button");
+        nameBtn.type = "button"; nameBtn.className = "pr-name-btn";
+        nameBtn.textContent = p.name;
+        nameBtn.title = `Open ${p.name}`;
+        nameBtn.addEventListener("click", () => openProj(p.name));
+        titleCell.append(pinBtn, makeDocIcon(), nameBtn);
+
+        const classCell = document.createElement("div");
+        classCell.className = "pr-cell pr-cell-hide-sm";
+        const classTag = document.createElement("span");
+        classTag.className = "pr-class-tag";
+        classTag.textContent = p.doc_class || "tex";
+        classCell.appendChild(classTag);
+
+        const sizeCell = document.createElement("div");
+        sizeCell.className = "pr-cell pr-cell-hide-sm";
+        sizeCell.textContent = fmtBytes(p.size_bytes);
+
+        const modCell = document.createElement("div");
+        modCell.className = "pr-cell pr-cell-hide-sm";
+        modCell.textContent = p.updated_label || "";
+
+        const statusCell = document.createElement("div");
+        statusCell.className = "pr-cell pr-cell-hide-sm";
+        statusCell.appendChild(makeStatusBadge());
+
+        const actions = document.createElement("div");
+        actions.className = "pr-actions";
+        actions.append(bOpen, bDup, bExp, bArch, bDel);
+
+        row.addEventListener("click", (ev) => {
+          if (ev.target.closest("button")) return;
+          openProj(p.name);
+        });
+        row.append(titleCell, classCell, sizeCell, modCell, statusCell, actions);
+        projectGrid.appendChild(row);
+      } else {
+        const card = document.createElement("div");
+        card.className = "proj-card";
+
+        const top = document.createElement("div");
+        top.className = "pc-top";
+        const titleRow = document.createElement("div");
+        titleRow.className = "pc-title-row";
+        const nameBtn = document.createElement("button");
+        nameBtn.type = "button"; nameBtn.className = "pr-name-btn";
+        nameBtn.textContent = p.name;
+        nameBtn.title = p.name;
+        nameBtn.addEventListener("click", () => openProj(p.name));
+        titleRow.append(pinBtn, makeDocIcon(), nameBtn);
+        const tag = document.createElement("span");
+        tag.className = "pr-class-tag";
+        tag.textContent = p.doc_class || "tex";
+        top.append(titleRow, tag);
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        meta.textContent = `${p.file_count} ${p.file_count === 1 ? "file" : "files"} · ${fmtBytes(p.size_bytes)} · ${p.updated_label || ""}`;
+
+        const st = document.createElement("div");
+        st.className = "card-meta";
+        st.appendChild(makeStatusBadge());
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        actions.append(bOpen, bDup, bExp, bArch, bDel);
+
+        card.append(top, meta, st, actions);
+        projectGrid.appendChild(card);
+      }
     }
   }
 
   function makeTplCard(t) {
     const card = document.createElement("div");
     card.className = "tpl-card";
-    card.innerHTML =
-      docThumbHtml(t.id, t.badge) +
-      `<div class="card-body">` +
-        `<div class="card-title">${escapeHtml(t.title)}</div>` +
-        `<div class="card-desc">${escapeHtml(t.desc)}</div>` +
-        `<div class="card-actions"></div>` +
-      `</div>`;
+
+    const top = document.createElement("div");
+    top.className = "tpl-top";
+    const title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = t.title;
+    const badge = document.createElement("span");
+    badge.className = "tpl-badge";
+    badge.textContent = t.badge || t.id;
+    top.append(title, badge);
+
+    const desc = document.createElement("div");
+    desc.className = "card-desc";
+    desc.textContent = t.desc || "";
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
     const btn = document.createElement("button");
-    btn.type = "button"; btn.textContent = "Use Template";
+    btn.type = "button"; btn.textContent = "Use template";
     btn.addEventListener("click", async () => {
       const existing = new Set((state.projectDetails || []).map((p) => p.name));
       let suggested = `my_${t.id}`;
@@ -557,7 +678,8 @@
         }
       }
     });
-    card.querySelector(".card-actions").appendChild(btn);
+    actions.appendChild(btn);
+    card.append(top, desc, actions);
     return card;
   }
 
@@ -584,7 +706,41 @@
       if (matchCat && matchQ) templateGrid.appendChild(makeTplCard(t));
     }
     quickTemplateRow.innerHTML = "";
-    for (const t of (state.templates || []).slice(0, 4)) quickTemplateRow.appendChild(makeTplCard(t));
+    for (const t of (state.templates || []).slice(0, 5)) {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "tpl-pill-btn";
+      const plus = document.createElement("span");
+      plus.className = "tpl-plus";
+      plus.textContent = "+";
+      pill.append(plus, document.createTextNode(t.title));
+      pill.addEventListener("click", async () => {
+        const existing = new Set((state.projectDetails || []).map((p) => p.name));
+        let suggested = `my_${t.id}`;
+        let idx = 2;
+        while (existing.has(suggested)) { suggested = `my_${t.id}_${idx}`; idx += 1; }
+        const name = await uiPrompt(`New ${t.title}`, suggested, "Choose a project folder name:");
+        if (!name) return;
+        try {
+          const res = await api("/api/projects/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, template: t.id }),
+          });
+          toast(`Created ${res.project}`, "ok");
+          await loadProjects(res.project);
+          showEditor();
+        } catch (err) {
+          if (String(err.message || "").includes("already exists")) {
+            await refreshHome();
+            const openExisting = await uiConfirm("Project already exists", `"${name}" already exists on disk. Open it now?`, "Open Existing");
+            if (openExisting) { await loadProjects(name); showEditor(); }
+          } else {
+            toast(err.message, "err");
+          }
+        }
+      });
+      quickTemplateRow.appendChild(pill);
+    }
   }
 
   async function refreshAiStatus() {

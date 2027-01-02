@@ -20,10 +20,12 @@ class TestV194Fixes(unittest.TestCase):
         deb = Path("packaging/build_deb.sh").read_text(encoding="utf-8")
         rm = Path("README.md").read_text(encoding="utf-8")
         app_src = Path("app.py").read_text(encoding="utf-8")
-        self.assertIn('VERSION="1.9.4"', deb)
-        self.assertIn("v1.9.4", rm)
-        self.assertIn('"version": "1.9.4"', app_src)
-        self.assertIn("TeXFast Studio v1.9.4 running at", app_src)
+        html = Path("static/index.html").read_text(encoding="utf-8")
+        self.assertIn('VERSION="1.9.5"', deb)
+        self.assertIn("v1.9.5", rm)
+        self.assertIn("v1.9.5", html)
+        self.assertIn('"version": "1.9.5"', app_src)
+        self.assertIn("TeXFast Studio v1.9.5 running at", app_src)
 
     def test_presence_avatar_uses_author_before_fallback(self):
         js = Path("static/studio.js").read_text(encoding="utf-8")
